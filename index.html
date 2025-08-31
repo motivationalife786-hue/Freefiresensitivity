@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OneTap Pro: Headshot Sensitivity AI</title>
+  <style>
+    body { margin:0; padding:40px 20px; font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:linear-gradient(to right,#0f172a,#1e293b); color:#e2e8f0; }
+    .container { max-width:680px; margin:auto;
+      background:rgba(255,255,255,0.05); padding:30px;
+      border-radius:20px; box-shadow:0 0 20px rgba(6,182,212,0.12);
+      backdrop-filter:blur(6px); }
+    h1 { text-align:center; font-size:1.8rem; margin-bottom:20px; }
+    label { display:block; margin-top:16px; font-weight:600; font-size:0.95rem; }
+    input, select, button {
+      width:100%; padding:12px; margin-top:6px; border:none;
+      border-radius:12px; background:#334155; color:#fff; font-size:1rem;
+      box-sizing:border-box;
+    }
+    button {
+      background:linear-gradient(to right,#06b6d4,#3b82f6);
+      font-weight:700; cursor:pointer; margin-top:22px; padding:14px;
+      transition:all 0.18s ease;
+    }
+    button:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(6,182,212,0.12); }
+    .result, .ai-suggestion {
+      margin-top:26px; background:#0b1220; padding:18px;
+      border-radius:14px; box-shadow:0 6px 18px rgba(3,7,18,0.6);
+    }
+    .result p, .ai-suggestion p { margin:8px 0; font-size:1rem; color:#e6eef8; }
+    .ai-suggestion h3 { margin-bottom:10px; color:#7dd3fc; }
+    .small { font-size:0.9rem; color:#9fb3c8; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔥 One-Tap Headshot Sensitivity + AI Guide</h1>
+
+    <label>Your Device Name</label>
+    <input type="text" id="device" placeholder="e.g. Samsung Tab A7 Lite" />
+
+    <label>Device Type</label>
+    <select id="devicetype">
+      <option value="mobile">Mobile</option>
+      <option value="tablet">Tablet</option>
+      <option value="pc">PC</option>
+    </select>
+
+    <label>DPI (if known)</label>
+    <input type="number" id="dpi" placeholder="e.g. 348" />
+
+    <label>FPS (Frames Per Second)</label>
+    <select id="fps">
+      <option value="">Auto / Unknown</option>
+      <option value="30">30</option>
+      <option value="45">45</option>
+      <option value="60">60</option>
+      <option value="90">90</option>
+      <option value="120">120</option>
+      <option value="144">144</option>
+    </select>
+    <div class="small">अगर आप नहीं जानते तो "Auto / Unknown" छोड़ दे — फिर भी काम कर जाएगा।</div>
+
+    <label>Device RAM (GB)</label>
+    <input type="number" id="ram" placeholder="e.g. 4" min="1" max="32" />
+
+    <label>How Many Fingers You Use</label>
+    <select id="fingers">
+      <option value="2">2 Fingers</option>
+      <option value="3">3 Fingers</option>
+      <option value="4">4 Fingers</option>
+    </select>
+
+    <label>Main Weapon</label>
+    <select id="weapon">
+      <option value="deagle">Desert Eagle</option>
+      <option value="m500">M500</option>
+      <option value="g18">G18</option>
+      <option value="usp">USP</option>
+      <option value="m1887">M1887</option>
+      <option value="m1014">M1014</option>
+      <option value="mp40">MP40</option>
+      <option value="mp5">MP5</option>
+      <option value="ump">UMP</option>
+      <option value="mac10">MAC10</option>
+      <option value="vector">Vector</option>
+      <option value="p90">P90</option>
+      <option value="thompson">Thompson</option>
+      <option value="ak47">AK47</option>
+      <option value="scar">SCAR</option>
+      <option value="m4a1">M4A1</option>
+      <option value="groza">Groza</option>
+      <option value="famas">FAMAS</option>
+      <option value="paraFAL">ParaFAL</option>
+      <option value="woodpecker">Woodpecker</option>
+      <option value="m14">M14</option>
+      <option value="kingfisher">Kingfisher</option>
+      <option value="kar98k">Kar98k</option>
+      <option value="awm">AWM</option>
+      <option value="m82b">M82B</option>
+      <option value="ac80">AC80</option>
+      <option value="dragunov">Dragunov</option>
+      <option value="handgun">Handgun</option>
+      <option value="melee">Melee</option>
+    </select>
+
+    <label>Fire Button Size</label>
+    <input type="number" id="firebtn" placeholder="e.g. 45" min="10" max="100" />
+
+    <button onclick="generateSensitivity()">Get Perfect Headshot Sensitivity</button>
+
+    <div id="result" class="result" style="display:none;"></div>
+    <div id="aiGuide" class="ai-suggestion" style="display:none;"></div>
+  </div>
+
+  <script>
+    const gunTips = {
+      deagle: { en: "Use jump + drag for one-tap. Aim at shoulder, flick up fast.", hi: "कूदकर ड्रैग करो, कंधे पर निशाना लगाकर ऊपर खींचो।" },
+      m500: { en: "Quick tap after peek, aim at head level.", hi: "झांकने के बाद तेज़ टैप करो, सिर की ऊँचाई पर निशाना लगाओ।" },
+      g18: { en: "Burst burst, focus on spray control.", hi: "छोटे बर्स्ट मारो, स्प्रे कंट्रोल पर ध्यान दो।" },
+      usp: { en: "Headshot tap, maintain steady aim.", hi: "हेडशॉट टैप करो, निशाना स्थिर रखो।" },
+      m1887: { en: "Close-range shotgun drag + crouch.", hi: "नज़दीकी शॉटगन ड्रैग + झुकाव करो।" },
+      m1014: { en: "One-shot headshot if point blank.", hi: "अगर क्लोज रेंज में है तो वन-शॉट हेडशॉट।" },
+      mp40: { en: "Short bursts, control recoil.", hi: "छोटी बर्स्ट्स, रिकॉइल कंट्रोल करो।" },
+      mp5: { en: "Aim mid-chest, burst-fire tap.", hi: "छाती के बीच निशाना लगाकर बर्स्ट-फायर टैप करो।" },
+      ump: { en: "Crouch + drag when moving.", hi: "चलते समय झुककर ड्रैग करो।" },
+      mac10: { en: "Spray control on close fights.", hi: "नज़दीकी लड़ाइयों में स्प्रे कंट्रोल रखो।" },
+      vector: { en: "Fast bursts, keep gun stable.", hi: "तेज़ बर्स्ट्स, बन्दूक स्थिर रखो।" },
+      p90: { en: "High fire rate, tap mid-range.", hi: "तेज़ फायर रेट, मिड-रेंज टैप करो।" },
+      thompson: { en: "Burst + recoil control, aim torso.", hi: "बर्स्ट + रिकॉइल कंट्रोल, शरीर पर निशाना।" },
+      ak47: { en: "Controlled tap, burst at head.", hi: "नियंत्रित टैप, हेड बर्स्ट मारो।" },
+      scar: { en: "Medium bursts, aim at upper-chest.", hi: "मध्यम बर्स्ट्स, ऊपरी छाती पर निशाना।" },
+      m4a1: { en: "Spray + tap combo, stable aim.", hi: "स्प्रे + टैप कॉम्बो, निशाना स्थिर रखो।" },
+      groza: { en: "High recoil, use tap bursts.", hi: "अधिक रिकॉइल, टैप बर्स्ट्स इस्तेमल करो।" },
+      famas: { en: "Burst tap headshot focus.", hi: "हेडशॉट फोकस के लिए बर्स्ट टैप करो।" },
+      paraFAL: { en: "Precision tap, mid-range focus.", hi: "मिड-रेंज पर सटीक टैप करो।" },
+      woodpecker: { en: "Steady at 2x, quick fire tap.", hi: "2x पर स्थिर, तेज़ फायर टैप करो।" },
+      m14: { en: "DRM drag + quick tap.", hi: "DRM ड्रैग + तेज़ टैप करो।" },
+      kingfisher: { en: "Burst + no recoil jitter.", hi: "बर्स्ट + रिकॉइल नहीं झटके के साथ।" },
+      kar98k: { en: "Aim torso + quick scope tap.", hi: "धड़ को निशाना बनाकर स्कोप टैप करो।" },
+      awm: { en: "Hold breath + head-peek scope tap.", hi: "ब्रेक लेकर हेड-पीक स्कोप टैप।" },
+      m82b: { en: "One-shot headshot, slow aim.", hi: "वन-शॉट हेडशॉट, धीरे निशाना लगाओ।" },
+      ac80: { en: "Burst fire + recoil reset.", hi: "बर्स्ट फायर + रिकॉइल रीसेट।" },
+      dragunov: { en: "Scope + drag; long-range focus.", hi: "स्कोप + ड्रैग; लंबी दूरी पर केंद्रित।" },
+      handgun: { en: "Tap quickly on head.", hi: "सिर पर तेज टैप करो।" },
+      melee: { en: "Use jump + melee strike.", hi: "कूदो और मीली स्ट्राइक करो।" }
+    };
+
+    function generateSensitivity() {
+      const devicetype = document.getElementById('devicetype').value;
+      const dpi = parseInt(document.getElementById('dpi').value);
+      const fps = parseInt(document.getElementById('fps').value);
+      const ram = parseInt(document.getElementById('ram').value);
+      const fingers = parseInt(document.getElementById('fingers').value);
+      const weapon = document.getElementById('weapon').value;
+      const firebtn = parseInt(document.getElementById('firebtn').value);
+
+      let base = 100;
+      // Device type effect
+      if (devicetype==='mobile') base += 5;
+      if (devicetype==='tablet') base += 10;
+      if (devicetype==='pc') base += 15;
+
+      // Fingers effect
+      base += (fingers===2 ? 10 : (fingers===3 ? 15 : 20));
+
+      // DPI effect
+      if (!isNaN(dpi)) base += (dpi >= 400 ? 10 : (dpi >= 300 ? 6 : 3));
+
+      // Fire button effect
+      if (!isNaN(firebtn)) base += (firebtn <= 45 ? 10 : (firebtn <= 60 ? 6 : 2));
+
+      // RAM effect (also influences extra tips)
+      if (!isNaN(ram)) {
+        if (ram <= 2) base -= 8;
+        else if (ram <= 3) base -= 5;
+        else if (ram >= 6) base += 5;
+      }
+
+      // FPS effect
+      if (!isNaN(fps)) {
+        if (fps <= 30) base -= 6;      // low fps -> lower sensitivity
+        else if (fps >= 90) base += 5; // high fps -> can increase sens
+        else if (fps >= 60) base += 2; // decent fps -> small boost
+      }
+
+      // Weapon bonus
+      const bonus = ["deagle","m500","g18","usp","handgun"].includes(weapon) ? 12
+                   : ["kar98k","awm","m82b","ac80","dragunov"].includes(weapon) ? 10
+                   : ["m1887","m1014"].includes(weapon) ? 8
+                   : ["mp40","mp5","ump","mac10","vector","p90","thompson"].includes(weapon) ? 6
+                   : ["ak47","scar","m4a1","groza","famas","paraFAL","woodpecker","m14","kingfisher"].includes(weapon) ? 4
+                   : 2;
+
+      base = Math.min(base + bonus, 150);
+
+      // Derived sensitivities
+      const redDot = Math.max(10, base - 5);
+      const scope2 = Math.max(8, base - 10);
+      const scope4 = Math.max(5, base - 15);
+      const awmScope = Math.max(3, base - 20);
+      const freeLook = Math.max(1, base - 30);
+
+      // Build result display
+      document.getElementById('result').innerHTML = `
+        <p><strong>🎯 General Sensitivity:</strong> ${Math.round(base)}</p>
+        <p><strong>🔴 Red Dot:</strong> ${Math.round(redDot)}</p>
+        <p><strong>🔍 2x Scope:</strong> ${Math.round(scope2)}</p>
+        <p><strong>🎯 4x Scope:</strong> ${Math.round(scope4)}</p>
+        <p><strong>🎯 AWM Scope:</strong> ${Math.round(awmScope)}</p>
+        <p><strong>👁 Free Look:</strong> ${Math.round(freeLook)}</p>
+        <p><strong>🔥 Fire Button:</strong> ${isNaN(firebtn) ? '55' : firebtn}</p>
+        <p class="small"><strong>⚙️ FPS:</strong> ${isNaN(fps) ? 'Auto/Unknown' : fps} &nbsp;&nbsp; <strong>💾 RAM:</strong> ${isNaN(ram) ? 'Unknown' : ram + ' GB'}</p>
+      `;
+      document.getElementById('result').style.display = 'block';
+
+      // Extra AI tips based on system (RAM + FPS)
+      let extra = { en: '', hi: '' };
+      if (!isNaN(ram)) {
+        if (ram <= 2) {
+          extra.en += "Low RAM: Close background apps, set game graphics to low, and keep sensitivity slightly lower to avoid jitter.";
+          extra.hi += "RAM कम है: बैकग्राउंड ऐप बंद करो, गेम ग्राफ़िक्स को low रखो और सेंसिटिविटी थोड़ा कम रखो ताकि जिटर न हो।";
+        } else if (ram <= 3) {
+          extra.en += "Medium-low RAM: Prefer performance mode and avoid heavy multitasking while gaming.";
+          extra.hi += "मध्यम-LOW RAM: परफॉर्मेंस मोड इस्तेमाल करो और गेम के दौरान भारी मल्टीटास्किंग से बचो।";
+        } else if (ram >= 6) {
+          extra.en += "High RAM: System can handle smoother gameplay — try slightly higher sensitivity for faster flicks.";
+          extra.hi += "High RAM: सिस्टम smooth खेल संभाल सकता है — थोड़ी ज़्यादा सेंसिटिविटी ट्राय कर सकते हो तेज़ फ्लिक्स के लिए।";
+        }
+      }
+
+      if (!isNaN(fps)) {
+        if (fps <= 30) {
+          extra.en += (extra.en ? " " : "") + "Low FPS: Cap graphics, reduce resolution, and avoid very high sensitivity — prefer controlled taps/drags.";
+          extra.hi += (extra.hi ? " " : "") + "Low FPS: ग्राफिक्स कॅप करो, रेज़ॉल्यूशन घटाओ, और बहुत ज़्यादा सेंसिटिविटी से बचो — कंट्रोल्ड टैप/ड्रैग बेहतर है।";
+        } else if (fps >= 90) {
+          extra.en += (extra.en ? " " : "") + "High FPS: You can experiment with higher sensitivity / faster flicks and enable smoother input settings.";
+          extra.hi += (extra.hi ? " " : "") + "High FPS: आप higher sensitivity और तेज़ फ्लिक्स ट्राय कर सकते हो; smoother input settings ऑन करो।";
+        } else if (fps >= 60) {
+          extra.en += (extra.en ? " " : "") + "Good FPS: Stable gameplay — small sensitivity boosts are safe.";
+          extra.hi += (extra.hi ? " " : "") + "अच्छी FPS: गेमप्ले स्थिर है — हल्का सा सेंसिटिविटी बढ़ाना सुरक्षित है।";
+        }
+      }
+
+      // Weapon-specific tip
+      const tip = gunTips[weapon];
+
+      if (tip) {
+        let extraBlock = '';
+        if (extra.en || extra.hi) {
+          extraBlock = `
+            <hr style="opacity:0.06; margin:12px 0;">
+            <p><strong>System Tips</strong></p>
+            <p>EN: ${extra.en || '—'}</p>
+            <p>HI: ${extra.hi || '—'}</p>
+          `;
+        }
+
+        document.getElementById('aiGuide').innerHTML = `
+          <h3>🧠 Tips for ${weapon.toUpperCase()}</h3>
+          <p>EN: ${tip.en}</p>
+          <p>HI: ${tip.hi}</p>
+          ${extraBlock}
+        `;
+        document.getElementById('aiGuide').style.display = 'block';
+      } else if (extra.en || extra.hi) {
+        document.getElementById('aiGuide').innerHTML = `
+          <h3>🧠 System Tips</h3>
+          <p>EN: ${extra.en}</p>
+          <p>HI: ${extra.hi}</p>
+        `;
+        document.getElementById('aiGuide').style.display = 'block';
+      } else {
+        document.getElementById('aiGuide').style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
